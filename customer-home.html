@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickShip - Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .welcome-banner {
+            background: #111;
+            color: #fff;
+            border-radius: 16px;
+            padding: 32px 36px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .welcome-banner .wb-left h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+        .welcome-banner .wb-left p {
+            color: #999;
+            font-size: 0.88rem;
+        }
+        .welcome-banner .wb-right {
+            text-align: right;
+        }
+        .welcome-banner .wb-right .date {
+            font-size: 0.82rem;
+            color: #888;
+        }
+        .welcome-banner .wb-right .uid {
+            font-size: 0.78rem;
+            color: #666;
+            margin-top: 4px;
+        }
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: #fff;
+            border: 1px solid #f0f0f0;
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .stat-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            border-color: #ddd;
+        }
+        .stat-card .stat-num {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #111;
+        }
+        .stat-card .stat-label {
+            font-size: 0.75rem;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+        .quick-actions {
+            margin-bottom: 24px;
+        }
+        .quick-actions h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 14px;
+        }
+        @media (max-width: 768px) {
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .welcome-banner { flex-direction: column; text-align: center; gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <span class="brand">QuickShip</span>
+        <nav>
+            <a href="customer-home.html" class="active">Home</a>
+            <a href="booking-customer.html">Booking Service</a>
+            <a href="tracking-customer.html">Tracking</a>
+            <a href="history-customer.html">Previous Booking</a>
+            <a href="customer-support.html">Contact Support</a>
+        </nav>
+        <div class="user-section">
+            <span id="welcomeUser">Welcome</span>
+            <button class="logout-btn" onclick="PMS.Auth.logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="welcome-banner">
+            <div class="wb-left">
+                <h2 id="greetingText">Good morning!</h2>
+                <p id="welcomeName">Welcome back</p>
+            </div>
+            <div class="wb-right">
+                <div class="date" id="currentDate"></div>
+                <div class="uid" id="userIdDisplay"></div>
+            </div>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-num" id="totalBookings">0</div>
+                <div class="stat-label">Total Bookings</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num" id="activeShipments">0</div>
+                <div class="stat-label">Active Shipments</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num" id="deliveredCount">0</div>
+                <div class="stat-label">Delivered</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num" id="totalSpent">₹0</div>
+                <div class="stat-label">Total Spent</div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <h3>Quick Actions</h3>
+            <div class="info-grid">
+                <a href="booking-customer.html" class="info-card">
+                    <div class="icon">📦</div>
+                    <h4>Book a Service</h4>
+                    <p>Send a parcel to any destination</p>
+                </a>
+                <a href="tracking-customer.html" class="info-card">
+                    <div class="icon">🔍</div>
+                    <h4>Track Parcel</h4>
+                    <p>Check status of your shipment</p>
+                </a>
+                <a href="history-customer.html" class="info-card">
+                    <div class="icon">📋</div>
+                    <h4>Booking History</h4>
+                    <p>View your previous bookings</p>
+                </a>
+                <a href="customer-support.html" class="info-card">
+                    <div class="icon">📞</div>
+                    <h4>Contact Support</h4>
+                    <p>Get help with your queries</p>
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Recent Bookings</h3>
+            <div class="table-wrap">
+                <table id="recentTable">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Receiver</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentBody">
+                    </tbody>
+                </table>
+                <p id="noBookings" style="display:none; color:#999; padding:20px; text-align:center; font-size:0.88rem;">No bookings yet. Start by booking a service!</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        var session = PMS.Auth.requireAuth('Customer');
+        if (session) {
+            document.getElementById('welcomeUser').textContent = 'Welcome, ' + session.FullName;
+
+            var hour = new Date().getHours();
+            var greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+            document.getElementById('greetingText').textContent = greeting + '! 👋';
+            document.getElementById('welcomeName').textContent = 'Welcome back, ' + session.FullName;
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('userIdDisplay').textContent = 'ID: ' + session.User_ID;
+
+            var allBookings = PMS.Storage.getBookingsByUser(session.User_ID);
+            var active = allBookings.filter(function(b) { return b.Par_Status === 'Booked' || b.Par_Status === 'In Transit' || b.Par_Status === 'Picked Up'; });
+            var delivered = allBookings.filter(function(b) { return b.Par_Status === 'Delivered'; });
+            var totalSpent = allBookings.reduce(function(sum, b) { return sum + (b.Par_ServiceCost || 0); }, 0);
+
+            document.getElementById('totalBookings').textContent = allBookings.length;
+            document.getElementById('activeShipments').textContent = active.length;
+            document.getElementById('deliveredCount').textContent = delivered.length;
+            document.getElementById('totalSpent').textContent = '₹' + totalSpent;
+
+            var bookings = allBookings.slice(0, 5);
+            var tbody = document.getElementById('recentBody');
+
+            if (bookings.length === 0) {
+                document.getElementById('noBookings').style.display = 'block';
+            } else {
+                bookings.forEach(function(b) {
+                    var row = document.createElement('tr');
+                    var statusClass = 'badge-booked';
+                    if (b.Par_Status === 'In Transit') statusClass = 'badge-transit';
+                    else if (b.Par_Status === 'Delivered') statusClass = 'badge-delivered';
+                    else if (b.Par_Status === 'Returned') statusClass = 'badge-returned';
+
+                    row.innerHTML = '<td>' + b.Booking_ID + '</td>' +
+                        '<td>' + b.Rec_Name + '</td>' +
+                        '<td>' + new Date(b.Booking_Date).toLocaleDateString() + '</td>' +
+                        '<td>₹' + b.Par_ServiceCost + '</td>' +
+                        '<td><span class="badge ' + statusClass + '">' + b.Par_Status + '</span></td>';
+                    tbody.appendChild(row);
+                });
+            }
+        }
+    </script>
+</body>
+</html>

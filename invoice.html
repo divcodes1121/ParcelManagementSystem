@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickShip</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="topbar">
+        <span class="brand">QuickShip</span>
+        <nav></nav>
+        <div class="user-section">
+            <span id="welcomeUser">Welcome</span>
+            <button class="logout-btn" onclick="PMS.Auth.logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="invoice-box">
+            <div class="invoice-header">
+                <h2>QuickShip</h2>
+                <p style="color:#666;">Booking Invoice</p>
+            </div>
+
+            <div id="invoiceContent">
+                <div class="invoice-detail">
+                    <span class="label">Booking ID</span>
+                    <span class="value" id="invBookingId">-</span>
+                </div>
+                <div class="invoice-detail">
+                    <span class="label">Receiver Name</span>
+                    <span class="value" id="invRecName">-</span>
+                </div>
+                <div class="invoice-detail">
+                    <span class="label">Receiver Address</span>
+                    <span class="value" id="invRecAddress">-</span>
+                </div>
+                <div class="invoice-detail">
+                    <span class="label">Receiver Pin Code</span>
+                    <span class="value" id="invRecPin">-</span>
+                </div>
+                <div class="invoice-detail">
+                    <span class="label">Receiver Mobile</span>
+                    <span class="value" id="invRecMobile">-</span>
+                </div>
+                <div class="invoice-detail">
+                    <span class="label">Parcel Weight (g)</span>
+                    <span class="value" id="invWeight">-</span>
+                </div>
+                <div class="invoice-detail">
+                    <span class="label">Contents Description</span>
+                    <span class="value" id="invContents">-</span>
+                </div>
+                <div class="invoice-detail">
+                    <span class="label">Delivery Type</span>
+                    <span class="value" id="invDeliveryType">-</span>
+                </div>
+                <div class="invoice-detail">
+                    <span class="label">Packing Preference</span>
+                    <span class="value" id="invPacking">-</span>
+                </div>
+                <div class="invoice-detail">
+                    <span class="label">Pickup Time</span>
+                    <span class="value" id="invPickup">-</span>
+                </div>
+                <div class="invoice-detail">
+                    <span class="label">Drop-off Time</span>
+                    <span class="value" id="invDropoff">-</span>
+                </div>
+                <div class="invoice-detail">
+                    <span class="label">Service Cost</span>
+                    <span class="value" id="invCost" style="font-weight:700; color:#1a237e;">-</span>
+                </div>
+                <div class="invoice-detail">
+                    <span class="label">Payment Time</span>
+                    <span class="value" id="invPaymentTime">-</span>
+                </div>
+            </div>
+
+            <div class="print-btn">
+                <button class="btn btn-primary" onclick="window.print()">Print Invoice</button>
+                <button class="btn btn-secondary" onclick="goHome()" style="margin-left:10px;">Back to Home</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        var session = PMS.Auth.requireAuth();
+
+        if (session) {
+            document.getElementById('welcomeUser').textContent = 'Welcome, ' + session.FullName;
+
+            var bookingId = sessionStorage.getItem('pms_invoice_booking_id');
+            if (!bookingId) {
+                alert('No invoice data found.');
+                goHome();
+            } else {
+                var booking = PMS.Storage.getBookingById(bookingId);
+                if (booking) {
+                    document.getElementById('invBookingId').textContent = booking.Booking_ID;
+                    document.getElementById('invRecName').textContent = booking.Rec_Name;
+                    document.getElementById('invRecAddress').textContent = booking.Rec_Address;
+                    document.getElementById('invRecPin').textContent = booking.Rec_Pin;
+                    document.getElementById('invRecMobile').textContent = booking.Rec_Mobile;
+                    document.getElementById('invWeight').textContent = booking.Par_Weight_Gram + 'g';
+                    document.getElementById('invContents').textContent = booking.Par_Contents_Description;
+                    document.getElementById('invDeliveryType').textContent = booking.Par_Delivery_Type;
+                    document.getElementById('invPacking').textContent = booking.Par_Packing_Preference;
+                    document.getElementById('invPickup').textContent = formatDateTime(booking.Par_PickupTime);
+                    document.getElementById('invDropoff').textContent = formatDateTime(booking.Par_DropoffTime);
+                    document.getElementById('invCost').textContent = '₹' + booking.Par_ServiceCost;
+                    document.getElementById('invPaymentTime').textContent = new Date(booking.Par_PaymentTime).toLocaleString();
+                } else {
+                    alert('Booking not found.');
+                    goHome();
+                }
+            }
+        }
+
+        function formatDateTime(dt) {
+            if (!dt) return '-';
+            var d = new Date(dt);
+            if (isNaN(d.getTime())) return dt;
+            return d.toLocaleString();
+        }
+
+        function goHome() {
+            if (session && session.Role === 'Officer') {
+                window.location.href = 'officer-home.html';
+            } else {
+                window.location.href = 'customer-home.html';
+            }
+        }
+    </script>
+</body>
+</html>

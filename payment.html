@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickShip</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="topbar">
+        <span class="brand">QuickShip</span>
+        <nav></nav>
+        <div class="user-section">
+            <span id="welcomeUser">Welcome</span>
+            <button class="logout-btn" onclick="PMS.Auth.logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <h1 class="page-title">Payment</h1>
+
+        <div id="step1" class="card">
+            <h3>Payment Summary</h3>
+            <div class="form-group">
+                <label>Bill Amount</label>
+                <div class="readonly-field" id="billAmount" style="font-size:1.2rem; font-weight:700; color:#111;">₹0</div>
+            </div>
+
+            <div class="form-group">
+                <label>Mode of Payment</label>
+                <select id="paymentMode">
+                    <option value="Debit">Debit Card</option>
+                    <option value="Credit">Credit Card</option>
+                </select>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="showCardDetails()">Pay Now</button>
+                <button class="btn btn-secondary" onclick="goBack()">Back to Home</button>
+            </div>
+        </div>
+
+        <div id="step2" class="card" style="display:none;">
+            <h3>Credit/Debit Card Details</h3>
+
+            <div id="cardError" class="global-error"></div>
+
+            <div class="form-group">
+                <label>Card Type</label>
+                <div class="readonly-field" id="cardTypeDisplay">Credit Card</div>
+            </div>
+
+            <div class="form-group">
+                <label for="cardNo">Card Number</label>
+                <input type="text" id="cardNo" placeholder="Enter 16-digit card number" maxlength="16">
+                <span id="cardNoError" class="error-msg"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="cardHolder">Card Holder Name</label>
+                <input type="text" id="cardHolder" placeholder="Name on card">
+                <span id="cardHolderError" class="error-msg"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="expiryDate">Expiry Date (MM/YY)</label>
+                    <input type="text" id="expiryDate" placeholder="MM/YY" maxlength="5">
+                    <span id="expiryDateError" class="error-msg"></span>
+                </div>
+                <div class="form-group">
+                    <label for="cvv">CVV</label>
+                    <input type="password" id="cvv" placeholder="3 digits" maxlength="3">
+                    <span id="cvvError" class="error-msg"></span>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-success" onclick="makePayment()">Make Payment</button>
+                <button class="btn btn-secondary" onclick="backToStep1()">Back</button>
+            </div>
+        </div>
+
+        <div id="step3" class="card" style="display:none;">
+            <div style="text-align:center; padding:20px;">
+                <div style="font-size:3rem; margin-bottom:15px;">✅</div>
+                <h2 style="color:#2e7d32; margin-bottom:10px;">Payment Successful!</h2>
+                <p style="font-size:1.1rem; color:#333;">Your Booking ID: <strong id="displayBookingId"></strong></p>
+                <p style="color:#666; margin-top:10px;">Redirecting to invoice...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        var session = PMS.Auth.requireAuth();
+        var pendingBooking = null;
+
+        if (session) {
+            document.getElementById('welcomeUser').textContent = 'Welcome, ' + session.FullName;
+
+            var bookingJson = sessionStorage.getItem('pms_pending_booking');
+            if (!bookingJson) {
+                alert('No booking found. Please create a booking first.');
+                goBack();
+            } else {
+                pendingBooking = JSON.parse(bookingJson);
+                document.getElementById('billAmount').textContent = '₹' + pendingBooking.Par_ServiceCost;
+            }
+        }
+
+        function goBack() {
+            if (session && session.Role === 'Officer') {
+                window.location.href = 'booking-officer.html';
+            } else {
+                window.location.href = 'booking-customer.html';
+            }
+        }
+
+        function showCardDetails() {
+            document.getElementById('step1').style.display = 'none';
+            document.getElementById('step2').style.display = 'block';
+            var mode = document.getElementById('paymentMode').value;
+            document.getElementById('cardTypeDisplay').textContent = mode + ' Card';
+        }
+
+        function backToStep1() {
+            document.getElementById('step2').style.display = 'none';
+            document.getElementById('step1').style.display = 'block';
+        }
+
+        function makePayment() {
+            document.querySelectorAll('.error-msg').forEach(function(el) { el.className = 'error-msg'; el.textContent = ''; });
+            document.getElementById('cardError').className = 'global-error';
+
+            var cardNo = document.getElementById('cardNo').value.trim();
+            var cardHolder = document.getElementById('cardHolder').value.trim();
+            var expiry = document.getElementById('expiryDate').value.trim();
+            var cvv = document.getElementById('cvv').value.trim();
+
+            var hasError = false;
+
+            if (!/^\d{16}$/.test(cardNo)) {
+                document.getElementById('cardNoError').textContent = 'Card number must be exactly 16 digits.';
+                document.getElementById('cardNoError').className = 'error-msg show';
+                hasError = true;
+            }
+
+            if (!cardHolder || cardHolder.length < 2) {
+                document.getElementById('cardHolderError').textContent = 'Card holder name is required.';
+                document.getElementById('cardHolderError').className = 'error-msg show';
+                hasError = true;
+            } else if (/\d/.test(cardHolder)) {
+                document.getElementById('cardHolderError').textContent = 'Card holder name must not contain numbers.';
+                document.getElementById('cardHolderError').className = 'error-msg show';
+                hasError = true;
+            }
+
+            if (!/^\d{2}\/\d{2}$/.test(expiry)) {
+                document.getElementById('expiryDateError').textContent = 'Enter expiry in MM/YY format.';
+                document.getElementById('expiryDateError').className = 'error-msg show';
+                hasError = true;
+            } else {
+                var parts = expiry.split('/');
+                var month = parseInt(parts[0]);
+                var year = parseInt(parts[1]) + 2000;
+                if (month < 1 || month > 12) {
+                    document.getElementById('expiryDateError').textContent = 'Invalid month in expiry date.';
+                    document.getElementById('expiryDateError').className = 'error-msg show';
+                    hasError = true;
+                } else {
+                    var now = new Date();
+                    var expiryDate = new Date(year, month, 0);
+                    if (expiryDate < now) {
+                        document.getElementById('expiryDateError').textContent = 'Card has expired. Please use a valid card.';
+                        document.getElementById('expiryDateError').className = 'error-msg show';
+                        hasError = true;
+                    }
+                }
+            }
+
+            if (!/^\d{3}$/.test(cvv)) {
+                document.getElementById('cvvError').textContent = 'CVV must be exactly 3 digits.';
+                document.getElementById('cvvError').className = 'error-msg show';
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            pendingBooking.Par_PaymentTime = new Date().toISOString();
+            var savedBooking = PMS.Storage.addBooking(pendingBooking);
+
+            sessionStorage.removeItem('pms_pending_booking');
+
+            sessionStorage.setItem('pms_invoice_booking_id', savedBooking.Booking_ID);
+
+            document.getElementById('step2').style.display = 'none';
+            document.getElementById('step3').style.display = 'block';
+            document.getElementById('displayBookingId').textContent = savedBooking.Booking_ID;
+
+            setTimeout(function() {
+                window.location.href = 'invoice.html';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickShip</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="topbar">
+        <span class="brand">QuickShip</span>
+        <nav>
+            <a href="customer-home.html">Home</a>
+            <a href="booking-customer.html">Booking Service</a>
+            <a href="tracking-customer.html">Tracking</a>
+            <a href="history-customer.html">Previous Booking</a>
+            <a href="customer-support.html" class="active">Contact Support</a>
+        </nav>
+        <div class="user-section">
+            <span id="welcomeUser">Welcome</span>
+            <button class="logout-btn" onclick="PMS.Auth.logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <h1 class="page-title">Customer Support</h1>
+
+        <div class="card">
+            <h3>Contact Us</h3>
+            <p style="color:#666; margin-bottom:20px;">For any queries or complaints, please reach out to us using the details below.</p>
+
+            <div class="support-info">
+                <div class="support-item">
+                    <div class="icon">📞</div>
+                    <div class="details">
+                        <h4>Contact Number</h4>
+                        <p>+91 1800-200-3456 (Toll Free)</p>
+                        <p>+91 80-4567-8901 (Direct)</p>
+                    </div>
+                </div>
+
+                <div class="support-item">
+                    <div class="icon">✉️</div>
+                    <div class="details">
+                        <h4>Email</h4>
+                        <p>support@parcelms.com</p>
+                        <p>complaints@parcelms.com</p>
+                    </div>
+                </div>
+
+                <div class="support-item">
+                    <div class="icon">🏢</div>
+                    <div class="details">
+                        <h4>Office Address</h4>
+                        <p>QuickShip Pvt. Ltd.</p>
+                        <p>4th Floor, Tower B, Tech Park</p>
+                        <p>Whitefield, Bangalore - 560066</p>
+                        <p>Karnataka, India</p>
+                    </div>
+                </div>
+
+                <div class="support-item">
+                    <div class="icon">🕐</div>
+                    <div class="details">
+                        <h4>Working Hours</h4>
+                        <p>Monday to Saturday: 9:00 AM - 6:00 PM</p>
+                        <p>Sunday: Closed</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        var session = PMS.Auth.requireAuth('Customer');
+        if (session) {
+            document.getElementById('welcomeUser').textContent = 'Welcome, ' + session.FullName;
+        }
+    </script>
+</body>
+</html>

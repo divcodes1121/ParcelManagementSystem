@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickShip - Officer Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .welcome-banner {
+            background: #111;
+            color: #fff;
+            border-radius: 16px;
+            padding: 32px 36px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .welcome-banner .wb-left h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+        .welcome-banner .wb-left p {
+            color: #999;
+            font-size: 0.88rem;
+        }
+        .welcome-banner .wb-right {
+            text-align: right;
+        }
+        .welcome-banner .wb-right .date {
+            font-size: 0.82rem;
+            color: #888;
+        }
+        .welcome-banner .wb-right .uid {
+            font-size: 0.78rem;
+            color: #666;
+            margin-top: 4px;
+        }
+        .welcome-banner .wb-right .role-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.12);
+            color: #ccc;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 6px;
+        }
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: #fff;
+            border: 1px solid #f0f0f0;
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .stat-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            border-color: #ddd;
+        }
+        .stat-card .stat-num {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #111;
+        }
+        .stat-card .stat-label {
+            font-size: 0.75rem;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+        .quick-actions {
+            margin-bottom: 24px;
+        }
+        .quick-actions h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 14px;
+        }
+        @media (max-width: 768px) {
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .welcome-banner { flex-direction: column; text-align: center; gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <span class="brand">QuickShip</span>
+        <nav>
+            <a href="officer-home.html" class="active">Home</a>
+            <a href="booking-officer.html">Booking Service</a>
+            <a href="tracking-officer.html">Tracking</a>
+            <a href="delivery-update.html">Delivery Status</a>
+            <a href="pickup-scheduling.html">Pickup Scheduling</a>
+            <a href="history-officer.html">Previous Booking</a>
+        </nav>
+        <div class="user-section">
+            <span id="welcomeUser">Welcome</span>
+            <button class="logout-btn" onclick="PMS.Auth.logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="welcome-banner">
+            <div class="wb-left">
+                <h2 id="greetingText">Good morning!</h2>
+                <p id="welcomeName">Welcome back</p>
+            </div>
+            <div class="wb-right">
+                <div class="date" id="currentDate"></div>
+                <div class="uid" id="userIdDisplay"></div>
+                <div class="role-badge">Officer</div>
+            </div>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-num" id="totalParcels">0</div>
+                <div class="stat-label">Total Parcels</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num" id="bookedCount">0</div>
+                <div class="stat-label">Booked</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num" id="transitCount">0</div>
+                <div class="stat-label">In Transit</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num" id="deliveredCount">0</div>
+                <div class="stat-label">Delivered</div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <h3>Officer Actions</h3>
+            <div class="info-grid">
+                <a href="booking-officer.html" class="info-card">
+                    <div class="icon">📦</div>
+                    <h4>Book a Service</h4>
+                    <p>Create new parcel booking</p>
+                </a>
+                <a href="tracking-officer.html" class="info-card">
+                    <div class="icon">🔍</div>
+                    <h4>Track Parcels</h4>
+                    <p>View all shipment statuses</p>
+                </a>
+                <a href="delivery-update.html" class="info-card">
+                    <div class="icon">🚚</div>
+                    <h4>Delivery Status</h4>
+                    <p>Update parcel delivery status</p>
+                </a>
+                <a href="pickup-scheduling.html" class="info-card">
+                    <div class="icon">📅</div>
+                    <h4>Pickup Scheduling</h4>
+                    <p>Schedule parcel pickups</p>
+                </a>
+                <a href="history-officer.html" class="info-card">
+                    <div class="icon">📋</div>
+                    <h4>Booking History</h4>
+                    <p>View all booking records</p>
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>All Recent Shipments</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Customer ID</th>
+                            <th>Receiver</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentBody">
+                    </tbody>
+                </table>
+                <p id="noBookings" style="display:none; color:#999; padding:20px; text-align:center; font-size:0.88rem;">No bookings found.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        var session = PMS.Auth.requireAuth('Officer');
+        if (session) {
+            document.getElementById('welcomeUser').textContent = 'Welcome, ' + session.FullName;
+
+            var hour = new Date().getHours();
+            var greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+            document.getElementById('greetingText').textContent = greeting + '! 👋';
+            document.getElementById('welcomeName').textContent = 'Welcome back, ' + session.FullName;
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('userIdDisplay').textContent = 'ID: ' + session.User_ID;
+
+            var allBookings = PMS.Storage.getAllBookingsSorted();
+            var booked = allBookings.filter(function(b) { return b.Par_Status === 'Booked'; });
+            var transit = allBookings.filter(function(b) { return b.Par_Status === 'In Transit' || b.Par_Status === 'Picked Up'; });
+            var delivered = allBookings.filter(function(b) { return b.Par_Status === 'Delivered'; });
+
+            document.getElementById('totalParcels').textContent = allBookings.length;
+            document.getElementById('bookedCount').textContent = booked.length;
+            document.getElementById('transitCount').textContent = transit.length;
+            document.getElementById('deliveredCount').textContent = delivered.length;
+
+            var tbody = document.getElementById('recentBody');
+
+            if (allBookings.length === 0) {
+                document.getElementById('noBookings').style.display = 'block';
+            } else {
+                var displayBookings = allBookings.slice(0, 10);
+                displayBookings.forEach(function(b) {
+                    var row = document.createElement('tr');
+                    var statusClass = 'badge-booked';
+                    if (b.Par_Status === 'In Transit') statusClass = 'badge-transit';
+                    else if (b.Par_Status === 'Delivered') statusClass = 'badge-delivered';
+                    else if (b.Par_Status === 'Returned') statusClass = 'badge-returned';
+
+                    row.innerHTML = '<td>' + b.Booking_ID + '</td>' +
+                        '<td>' + b.User_ID + '</td>' +
+                        '<td>' + b.Rec_Name + '</td>' +
+                        '<td>' + new Date(b.Booking_Date).toLocaleDateString() + '</td>' +
+                        '<td>₹' + b.Par_ServiceCost + '</td>' +
+                        '<td><span class="badge ' + statusClass + '">' + b.Par_Status + '</span></td>';
+                    tbody.appendChild(row);
+                });
+            }
+        }
+    </script>
+</body>
+</html>

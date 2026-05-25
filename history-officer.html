@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickShip</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="topbar">
+        <span class="brand">QuickShip</span>
+        <nav>
+            <a href="officer-home.html">Home</a>
+            <a href="booking-officer.html">Booking Service</a>
+            <a href="tracking-officer.html">Tracking</a>
+            <a href="delivery-update.html">Delivery Status</a>
+            <a href="pickup-scheduling.html">Pickup Scheduling</a>
+            <a href="history-officer.html" class="active">Previous Booking</a>
+        </nav>
+        <div class="user-section">
+            <span id="welcomeUser">Welcome</span>
+            <button class="logout-btn" onclick="PMS.Auth.logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <h1 class="page-title">Booking History (Officer)</h1>
+
+        <div class="card">
+            <h3>Search by User ID and Date Range</h3>
+            <div class="search-box">
+                <div class="form-group">
+                    <label style="font-size:0.82rem;">Customer ID</label>
+                    <input type="text" id="searchUserId" placeholder="e.g. USR0001">
+                </div>
+                <div class="form-group">
+                    <label style="font-size:0.82rem;">From Date</label>
+                    <input type="date" id="fromDate">
+                </div>
+                <div class="form-group">
+                    <label style="font-size:0.82rem;">To Date</label>
+                    <input type="date" id="toDate">
+                </div>
+                <button class="btn btn-primary" onclick="searchHistory()">Search</button>
+                <button class="btn btn-secondary" onclick="loadAll()">Show All</button>
+            </div>
+            <div id="errorMsg" style="display:none; color:#c62828; margin-top:10px; font-size:0.88rem;"></div>
+        </div>
+
+        <div class="card">
+            <h3>Booking Records</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Customer ID</th>
+                            <th>Booking ID</th>
+                            <th>Booking Date</th>
+                            <th>Receiver Name</th>
+                            <th>Delivered Address</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+                <p id="noResults" style="display:none; color:#666; padding:15px; text-align:center;">No bookings found matching the criteria.</p>
+            </div>
+
+            <div class="pagination" id="paginationControls">
+                <button id="prevBtn" onclick="prevPage()" disabled>Previous</button>
+                <span id="pageInfo">Page 1</span>
+                <button id="nextBtn" onclick="nextPage()">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        var session = PMS.Auth.requireAuth('Officer');
+        var filteredBookings = [];
+        var currentPage = 1;
+        var pageSize = 5;
+
+        if (session) {
+            document.getElementById('welcomeUser').textContent = 'Welcome, ' + session.FullName;
+            loadAll();
+        }
+
+        function loadAll() {
+            document.getElementById('searchUserId').value = '';
+            document.getElementById('fromDate').value = '';
+            document.getElementById('toDate').value = '';
+            document.getElementById('errorMsg').style.display = 'none';
+            filteredBookings = PMS.Storage.getAllBookingsSorted();
+            currentPage = 1;
+            renderPage();
+        }
+
+        function searchHistory() {
+            var userId = document.getElementById('searchUserId').value.trim();
+            var fromDate = document.getElementById('fromDate').value;
+            var toDate = document.getElementById('toDate').value;
+            document.getElementById('errorMsg').style.display = 'none';
+
+            if (!userId && !fromDate && !toDate) {
+                loadAll();
+                return;
+            }
+
+            if (fromDate && toDate) {
+                if (new Date(fromDate) > new Date(toDate)) {
+                    document.getElementById('errorMsg').textContent = 'From Date cannot be after To Date.';
+                    document.getElementById('errorMsg').style.display = 'block';
+                    return;
+                }
+                filteredBookings = PMS.Storage.getBookingsByDateRange(userId || null, fromDate, toDate);
+            } else if (userId) {
+                filteredBookings = PMS.Storage.getBookingsByUser(userId);
+            } else {
+                document.getElementById('errorMsg').textContent = 'Please provide both From and To dates for date range search.';
+                document.getElementById('errorMsg').style.display = 'block';
+                return;
+            }
+
+            if (filteredBookings.length === 0) {
+                document.getElementById('errorMsg').textContent = 'No bookings found matching the criteria.';
+                document.getElementById('errorMsg').style.display = 'block';
+            }
+
+            currentPage = 1;
+            renderPage();
+        }
+
+        function renderPage() {
+            var tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            var totalPages = Math.ceil(filteredBookings.length / pageSize) || 1;
+            var start = (currentPage - 1) * pageSize;
+            var end = start + pageSize;
+            var pageData = filteredBookings.slice(start, end);
+
+            if (filteredBookings.length === 0) {
+                document.getElementById('noResults').style.display = 'block';
+                document.getElementById('paginationControls').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('noResults').style.display = 'none';
+            document.getElementById('paginationControls').style.display = 'flex';
+
+            pageData.forEach(function(b) {
+                var statusClass = 'badge-booked';
+                if (b.Par_Status === 'In Transit') statusClass = 'badge-transit';
+                else if (b.Par_Status === 'Delivered') statusClass = 'badge-delivered';
+                else if (b.Par_Status === 'Returned') statusClass = 'badge-returned';
+                else if (b.Par_Status === 'Picked Up') statusClass = 'badge-transit';
+
+                var row = document.createElement('tr');
+                row.innerHTML = '<td>' + b.User_ID + '</td>' +
+                    '<td>' + b.Booking_ID + '</td>' +
+                    '<td>' + new Date(b.Booking_Date).toLocaleDateString() + '</td>' +
+                    '<td>' + b.Rec_Name + '</td>' +
+                    '<td>' + b.Rec_Address + '</td>' +
+                    '<td>₹' + b.Par_ServiceCost + '</td>' +
+                    '<td><span class="badge ' + statusClass + '">' + b.Par_Status + '</span></td>';
+                tbody.appendChild(row);
+            });
+
+            document.getElementById('pageInfo').textContent = 'Page ' + currentPage + ' of ' + totalPages;
+            document.getElementById('prevBtn').disabled = (currentPage <= 1);
+            document.getElementById('nextBtn').disabled = (currentPage >= totalPages);
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                renderPage();
+            }
+        }
+
+        function nextPage() {
+            var totalPages = Math.ceil(filteredBookings.length / pageSize);
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderPage();
+            }
+        }
+    </script>
+</body>
+</html>

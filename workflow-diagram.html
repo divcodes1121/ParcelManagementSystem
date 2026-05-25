@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickShip - Workflow Diagram</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background: #fafafa; padding: 30px; color: #222; }
+        h1 { text-align: center; font-size: 1.6rem; margin-bottom: 8px; }
+        h2 { text-align: center; font-size: 1.1rem; color: #666; margin-bottom: 30px; font-weight: 400; }
+        h3 { font-size: 1.2rem; margin: 40px 0 15px; color: #111; border-bottom: 2px solid #eee; padding-bottom: 8px; }
+        .diagram-section { background: #fff; border-radius: 14px; padding: 30px; margin-bottom: 30px; border: 1px solid #f0f0f0; max-width: 1100px; margin-left: auto; margin-right: auto; }
+        .mermaid { text-align: center; }
+        @media print { body { padding: 10px; } .diagram-section { box-shadow: none; border: 1px solid #ddd; } }
+    </style>
+</head>
+<body>
+    <h1>QuickShip — Parcel Management System</h1>
+    <h2>Complete Workflow Diagrams</h2>
+
+    <div class="diagram-section">
+        <h3>1. System Overview — Use Case Diagram</h3>
+        <pre class="mermaid">
+graph LR
+    subgraph Actors
+        C[👤 Customer]
+        O[👨‍💼 Officer]
+    end
+
+    subgraph QuickShip System
+        REG[Register]
+        LOGIN[Login]
+        BOOK_C[Book Parcel]
+        PAY[Pay Bill]
+        INV[View Invoice]
+        TRACK_C[Track Parcel]
+        HIST_C[Booking History]
+        SUPPORT[Contact Support]
+        BOOK_O[Book Parcel for Customer]
+        TRACK_O[Track All Parcels]
+        PICKUP[Schedule Pickup]
+        DELIVERY[Update Delivery Status]
+        HIST_O[View All History]
+    end
+
+    C --> REG
+    C --> LOGIN
+    C --> BOOK_C
+    C --> PAY
+    C --> INV
+    C --> TRACK_C
+    C --> HIST_C
+    C --> SUPPORT
+
+    O --> LOGIN
+    O --> BOOK_O
+    O --> PAY
+    O --> INV
+    O --> TRACK_O
+    O --> PICKUP
+    O --> DELIVERY
+    O --> HIST_O
+        </pre>
+    </div>
+
+    <div class="diagram-section">
+        <h3>2. Complete Application Flow</h3>
+        <pre class="mermaid">
+flowchart TD
+    START([Start]) --> LOGIN_PAGE[Login Page]
+    LOGIN_PAGE --> |New User| REG_PAGE[Registration Page]
+    LOGIN_PAGE --> |Existing User| AUTH{Validate Credentials}
+
+    REG_PAGE --> |Fill Details| VALIDATE_REG{Validate All Fields}
+    VALIDATE_REG --> |Invalid| REG_ERROR[Show Error Messages]
+    REG_ERROR --> REG_PAGE
+    VALIDATE_REG --> |Valid| AUTO_ID[Auto Generate User ID]
+    AUTO_ID --> REG_SUCCESS[Show User ID to Customer]
+    REG_SUCCESS --> LOGIN_PAGE
+
+    AUTH --> |Invalid| LOGIN_ERROR[Show Error]
+    LOGIN_ERROR --> LOGIN_PAGE
+    AUTH --> |Customer| CUST_HOME[Customer Dashboard]
+    AUTH --> |Officer| OFF_HOME[Officer Dashboard]
+
+    CUST_HOME --> BOOK[Book a Service]
+    CUST_HOME --> TRACK[Track Parcel]
+    CUST_HOME --> HISTORY[Booking History]
+    CUST_HOME --> CONTACT[Contact Support]
+    CUST_HOME --> LOGOUT1[Logout]
+
+    OFF_HOME --> BOOK_OFF[Book for Customer]
+    OFF_HOME --> TRACK_OFF[Track All Parcels]
+    OFF_HOME --> DEL_UPDATE[Update Delivery Status]
+    OFF_HOME --> PICK_SCHED[Schedule Pickup]
+    OFF_HOME --> HISTORY_OFF[View All History]
+    OFF_HOME --> LOGOUT2[Logout]
+
+    LOGOUT1 --> LOGIN_PAGE
+    LOGOUT2 --> LOGIN_PAGE
+        </pre>
+    </div>
+
+    <div class="diagram-section">
+        <h3>3. Booking & Payment Flow</h3>
+        <pre class="mermaid">
+flowchart TD
+    BOOK_START([Customer clicks Book Service]) --> SENDER[Display Sender Info - Read Only]
+    SENDER --> RECEIVER[Enter Receiver Details]
+    RECEIVER --> PARCEL[Enter Parcel Details - Weight, Contents]
+    PARCEL --> SHIPPING[Select Delivery Speed & Packaging]
+    SHIPPING --> DATETIME[Select Pickup Time]
+    DATETIME --> COST[Auto Calculate Cost]
+    COST --> VALIDATE_BOOK{Validate All Fields}
+    VALIDATE_BOOK --> |Invalid| SHOW_ERR[Show Validation Errors]
+    SHOW_ERR --> RECEIVER
+    VALIDATE_BOOK --> |Valid| PAYMENT[Payment Page]
+
+    PAYMENT --> MODE[Select Debit/Credit]
+    MODE --> PAY_NOW[Click Pay Now]
+    PAY_NOW --> CARD[Enter Card Details]
+    CARD --> VALIDATE_CARD{Validate Card}
+    VALIDATE_CARD --> |Invalid| CARD_ERR[Show Card Errors]
+    CARD_ERR --> CARD
+    VALIDATE_CARD --> |Valid| PROCESS[Process Payment]
+    PROCESS --> SUCCESS[Payment Successful + Booking ID]
+    SUCCESS --> INVOICE[Invoice Page - Print Option]
+    INVOICE --> HOME([Back to Dashboard])
+        </pre>
+    </div>
+
+    <div class="diagram-section">
+        <h3>4. Parcel Status Lifecycle</h3>
+        <pre class="mermaid">
+stateDiagram-v2
+    [*] --> Booked : Customer books parcel
+    Booked --> PickedUp : Officer schedules pickup
+    PickedUp --> InTransit : Officer updates status
+    InTransit --> Delivered : Parcel reaches destination
+    InTransit --> Returned : Delivery failed
+    Booked --> Returned : Cancelled
+    Delivered --> [*]
+    Returned --> [*]
+        </pre>
+    </div>
+
+    <div class="diagram-section">
+        <h3>5. Officer Operations Flow</h3>
+        <pre class="mermaid">
+flowchart TD
+    OFF([Officer Dashboard]) --> T1[Track Parcels]
+    OFF --> T2[Pickup Scheduling]
+    OFF --> T3[Delivery Update]
+    OFF --> T4[Booking History]
+
+    T1 --> S1[Search by Booking ID / Customer ID]
+    S1 --> R1[Display All Matching Parcels with Status]
+
+    T2 --> S2[Search by Booking ID]
+    S2 --> D2[Display Booking Details]
+    D2 --> U2[Enter New Pickup & Dropoff Time]
+    U2 --> V2{Validate Dates}
+    V2 --> |Past Date| E2[Error: Cannot be in past]
+    V2 --> |Dropoff before Pickup| E3[Error: Dropoff must be after Pickup]
+    V2 --> |Valid| SAVE2[Save Schedule]
+
+    T3 --> S3[Search by Booking ID]
+    S3 --> D3[Display Current Status]
+    D3 --> U3[Select New Status]
+    U3 --> |Booked / Picked Up / In Transit / Delivered / Returned| SAVE3[Update Status]
+
+    T4 --> F4[Filter by Customer ID + Date Range]
+    F4 --> R4[Display Results with Pagination]
+        </pre>
+    </div>
+
+    <div class="diagram-section">
+        <h3>6. Data Architecture</h3>
+        <pre class="mermaid">
+erDiagram
+    tbl_UserProfile {
+        VARCHAR User_ID PK
+        VARCHAR FullName
+        VARCHAR Rec_Address
+        VARCHAR Email UK
+        VARCHAR MobileNumber
+        VARCHAR Password
+        VARCHAR Role
+    }
+
+    tbl_Booking {
+        VARCHAR Booking_ID PK
+        VARCHAR User_ID FK
+        VARCHAR Rec_Name
+        VARCHAR Rec_Address
+        VARCHAR Rec_Pin
+        VARCHAR Rec_Mobile
+        INT Par_Weight_Gram
+        VARCHAR Par_Contents_Description
+        VARCHAR Par_Delivery_Type
+        VARCHAR Par_Packing_Preference
+        DATETIME Par_PickupTime
+        DATETIME Par_DropoffTime
+        DECIMAL Par_ServiceCost
+        DATETIME Par_PaymentTime
+        DATETIME Booking_Date
+        VARCHAR Par_Status
+    }
+
+    tbl_UserProfile ||--o{ tbl_Booking : "has many"
+        </pre>
+    </div>
+
+    <div class="diagram-section">
+        <h3>7. Sequence Diagram — Customer Booking Flow</h3>
+        <pre class="mermaid">
+sequenceDiagram
+    actor C as Customer
+    participant LP as Login Page
+    participant DB as Dashboard
+    participant BK as Booking Page
+    participant PY as Payment Page
+    participant IV as Invoice Page
+    participant LS as LocalStorage
+
+    C->>LP: Enter User ID & Password
+    LP->>LS: Validate credentials
+    LS-->>LP: Return role (Customer)
+    LP->>DB: Redirect to Customer Dashboard
+    DB-->>C: Show stats, quick actions, recent bookings
+
+    C->>BK: Click "Book a Service"
+    BK->>LS: Load sender info (read-only)
+    LS-->>BK: Return user details
+    C->>BK: Fill receiver, parcel, shipping details
+    BK->>BK: Auto-calculate cost
+    C->>BK: Click "Proceed to Payment"
+    BK->>PY: Pass booking data via sessionStorage
+
+    C->>PY: Select Debit/Credit, click Pay Now
+    C->>PY: Enter card details (16-digit, CVV, Expiry)
+    PY->>PY: Validate card details
+    PY->>LS: Save booking with generated Booking ID
+    LS-->>PY: Booking saved
+    PY->>IV: Redirect to Invoice
+
+    IV->>LS: Load booking by ID
+    LS-->>IV: Return booking details
+    IV-->>C: Display invoice (print option)
+        </pre>
+    </div>
+
+    <div class="diagram-section">
+        <h3>8. Sequence Diagram — Officer Delivery Update Flow</h3>
+        <pre class="mermaid">
+sequenceDiagram
+    actor O as Officer
+    participant LP as Login Page
+    participant DB as Officer Dashboard
+    participant DU as Delivery Update Page
+    participant PS as Pickup Scheduling Page
+    participant LS as LocalStorage
+
+    O->>LP: Enter Officer ID & Password
+    LP->>LS: Validate credentials
+    LS-->>LP: Return role (Officer)
+    LP->>DB: Redirect to Officer Dashboard
+    DB-->>O: Show all parcels stats + recent shipments
+
+    O->>DU: Click "Delivery Status"
+    O->>DU: Enter Booking ID, click Search
+    DU->>LS: Find booking by ID
+    LS-->>DU: Return booking details
+    DU-->>O: Display booking info + current status
+    O->>DU: Select new status (In Transit)
+    DU->>LS: Update Par_Status
+    LS-->>DU: Status updated
+    DU-->>O: Show success message
+
+    O->>PS: Click "Pickup Scheduling"
+    O->>PS: Enter Booking ID, click Search
+    PS->>LS: Find booking by ID
+    LS-->>PS: Return booking with pickup/dropoff times
+    PS-->>O: Display current schedule
+    O->>PS: Enter new Pickup & Dropoff times
+    PS->>PS: Validate dates (not past, dropoff after pickup)
+    PS->>LS: Update pickup & dropoff times
+    LS-->>PS: Schedule updated
+    PS-->>O: Show success message
+        </pre>
+    </div>
+
+    <div class="diagram-section">
+        <h3>9. Sequence Diagram — Registration Flow</h3>
+        <pre class="mermaid">
+sequenceDiagram
+    actor C as New Customer
+    participant RP as Registration Page
+    participant AUTH as Auth Module
+    participant LS as LocalStorage
+    participant LP as Login Page
+
+    C->>RP: Click "Register here"
+    C->>RP: Fill name, email, mobile, address
+    C->>RP: Enter password + confirm password
+    C->>RP: Select preferences
+    C->>RP: Click "Register"
+
+    RP->>AUTH: Submit registration data
+    AUTH->>AUTH: Validate name (no numbers, 2-50 chars)
+    AUTH->>AUTH: Validate email format
+    AUTH->>AUTH: Validate mobile (10 digits)
+    AUTH->>AUTH: Validate password (upper+lower+special)
+    AUTH->>AUTH: Check passwords match
+
+    alt Validation fails
+        AUTH-->>RP: Return field errors
+        RP-->>C: Show error messages
+    else Validation passes
+        AUTH->>LS: Check duplicate email
+        alt Email exists
+            LS-->>AUTH: Email found
+            AUTH-->>RP: Email already registered
+        else Email unique
+            AUTH->>LS: Auto-generate User ID (USR0006)
+            AUTH->>LS: Save new user to List
+            LS-->>AUTH: User saved
+            AUTH-->>RP: Success + User ID
+            RP-->>C: Show "Registration Successful! Your ID: USR0006"
+            C->>LP: Click "Proceed to Login"
+        end
+    end
+        </pre>
+    </div>
+
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis' } });
+    </script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - QuickShip</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-box wide">
+            <h2>Customer Registration</h2>
+            <p class="subtitle">Create your account to get started</p>
+
+            <div id="globalError" class="global-error"></div>
+            <div id="successMsg" class="success-msg"></div>
+
+            <form id="registerForm" onsubmit="return handleRegisterSubmit(event)">
+                <h3 style="color:#222; margin-bottom:12px; font-size:1rem;">Personal Information</h3>
+
+                <div class="form-group">
+                    <label for="fullName">Customer Name</label>
+                    <input type="text" id="fullName" placeholder="Enter full name (max 50 characters)" maxlength="50">
+                    <span id="fullNameError" class="error-msg"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="Enter your email address">
+                    <span id="emailError" class="error-msg"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="mobile">Mobile Number</label>
+                    <div class="input-group">
+                        <select id="countryCode">
+                            <option value="+91">+91 (IN)</option>
+                            <option value="+1">+1 (US)</option>
+                            <option value="+44">+44 (UK)</option>
+                            <option value="+61">+61 (AU)</option>
+                            <option value="+81">+81 (JP)</option>
+                        </select>
+                        <input type="text" id="mobile" placeholder="10-digit mobile number" maxlength="10">
+                    </div>
+                    <span id="mobileError" class="error-msg"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Address (including ZIP code and Parcel code)</label>
+                    <textarea id="address" placeholder="Enter complete mailing address with ZIP code and parcel code" rows="3"></textarea>
+                    <span id="addressError" class="error-msg"></span>
+                </div>
+
+                <h3 style="color:#222; margin:20px 0 12px; font-size:1rem;">Password</h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="Min 1 upper, lower & special char" maxlength="30">
+                        <span id="passwordError" class="error-msg"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input type="password" id="confirmPassword" placeholder="Re-enter password" maxlength="30">
+                        <span id="confirmPasswordError" class="error-msg"></span>
+                    </div>
+                </div>
+
+                <h3 style="color:#222; margin:20px 0 12px; font-size:1rem;">Preferences</h3>
+
+                <div class="form-group">
+                    <label for="preferences">Mail Delivery & Notification Preferences</label>
+                    <select id="preferences">
+                        <option value="Email notifications">Email notifications</option>
+                        <option value="SMS notifications">SMS notifications</option>
+                        <option value="Email and SMS">Email and SMS notifications</option>
+                        <option value="No notifications">No notifications</option>
+                    </select>
+                </div>
+
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">Register</button>
+                    <button type="reset" class="btn btn-secondary" onclick="clearAllErrors()">Reset</button>
+                </div>
+            </form>
+
+            <p class="link-text">
+                Already have an account? <a href="index.html">Login here</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        function clearAllErrors() {
+            var errors = document.querySelectorAll('.error-msg');
+            errors.forEach(function(el) {
+                el.className = 'error-msg';
+                el.textContent = '';
+            });
+            document.getElementById('globalError').className = 'global-error';
+            document.getElementById('globalError').textContent = '';
+            document.getElementById('successMsg').className = 'success-msg';
+            document.getElementById('successMsg').textContent = '';
+        }
+
+        function showFieldError(fieldId, message) {
+            var el = document.getElementById(fieldId + 'Error');
+            if (el) {
+                el.textContent = message;
+                el.className = 'error-msg show';
+            }
+        }
+
+        function handleRegisterSubmit(e) {
+            e.preventDefault();
+            clearAllErrors();
+
+            var data = {
+                FullName: document.getElementById('fullName').value.trim(),
+                Email: document.getElementById('email').value.trim(),
+                MobileNumber: document.getElementById('mobile').value.trim(),
+                Rec_Address: document.getElementById('address').value.trim(),
+                Password: document.getElementById('password').value,
+                ConfirmPassword: document.getElementById('confirmPassword').value,
+                Preferences: document.getElementById('preferences').value
+            };
+
+            var result = PMS.Auth.handleRegistration(data);
+
+            if (!result.success) {
+                var errors = result.errors;
+                if (errors.FullName) showFieldError('fullName', errors.FullName);
+                if (errors.Email) showFieldError('email', errors.Email);
+                if (errors.MobileNumber) showFieldError('mobile', errors.MobileNumber);
+                if (errors.Rec_Address) showFieldError('address', errors.Rec_Address);
+                if (errors.Password) showFieldError('password', errors.Password);
+                if (errors.ConfirmPassword) showFieldError('confirmPassword', errors.ConfirmPassword);
+                return false;
+            }
+
+            document.getElementById('registerForm').style.display = 'none';
+            var successEl = document.getElementById('successMsg');
+            successEl.innerHTML = '<strong>Customer Registration Successful!</strong><br>Your User ID is: <strong>' + result.userId + '</strong><br>Please note this ID — you will need it to login.';
+            successEl.className = 'success-msg show';
+
+            document.querySelector('.link-text').innerHTML = '<a href="index.html" class="btn btn-primary" style="display:inline-block; margin-top:10px; text-decoration:none; color:#fff;">Proceed to Login</a>';
+
+            return false;
+        }
+    </script>
+</body>
+</html>

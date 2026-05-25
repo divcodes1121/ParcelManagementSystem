@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickShip</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="topbar">
+        <span class="brand">QuickShip</span>
+        <nav>
+            <a href="customer-home.html">Home</a>
+            <a href="booking-customer.html" class="active">Booking Service</a>
+            <a href="tracking-customer.html">Tracking</a>
+            <a href="history-customer.html">Previous Booking</a>
+            <a href="customer-support.html">Contact Support</a>
+        </nav>
+        <div class="user-section">
+            <span id="welcomeUser">Welcome</span>
+            <button class="logout-btn" onclick="PMS.Auth.logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <h1 class="page-title">Book a Parcel Service</h1>
+
+        <div id="globalError" class="global-error"></div>
+        <div id="successMsg" class="success-msg"></div>
+
+        <form id="bookingForm" onsubmit="return handleBookingSubmit(event)">
+            <div class="card">
+                <h3>Sender Information (Your Details)</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <div class="readonly-field" id="senderName"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Contact</label>
+                        <div class="readonly-field" id="senderContact"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <div class="readonly-field" id="senderAddress"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Receiver Information</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="recName">Receiver Name</label>
+                        <input type="text" id="recName" placeholder="Enter receiver's name">
+                        <span id="recNameError" class="error-msg"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="recMobile">Receiver Mobile</label>
+                        <input type="text" id="recMobile" placeholder="10-digit number" maxlength="10">
+                        <span id="recMobileError" class="error-msg"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="recAddress">Receiver Address</label>
+                    <textarea id="recAddress" placeholder="Complete delivery address" rows="2"></textarea>
+                    <span id="recAddressError" class="error-msg"></span>
+                </div>
+                <div class="form-group">
+                    <label for="recPin">Pin Code</label>
+                    <input type="text" id="recPin" placeholder="6-digit pin code" maxlength="6" style="max-width:200px;">
+                    <span id="recPinError" class="error-msg"></span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Parcel Details</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="parWeight">Weight (grams)</label>
+                        <input type="number" id="parWeight" placeholder="e.g. 500" min="1" onchange="updateCost()">
+                        <span id="parWeightError" class="error-msg"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="parContents">Contents Description</label>
+                        <input type="text" id="parContents" placeholder="Describe contents for tracking">
+                        <span id="parContentsError" class="error-msg"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Shipping Options</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="deliveryType">Delivery Speed</label>
+                        <select id="deliveryType" onchange="updateCost()">
+                            <option value="Standard">Standard</option>
+                            <option value="Express">Express</option>
+                            <option value="Same Day">Same Day</option>
+                        </select>
+                        <span id="deliveryTypeError" class="error-msg"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="packingPref">Packaging Preference</label>
+                        <select id="packingPref" onchange="updateCost()">
+                            <option value="Standard Packaging">Standard Packaging</option>
+                            <option value="Custom Packaging">Custom Packaging</option>
+                            <option value="Eco-friendly Packaging">Eco-friendly Packaging</option>
+                            <option value="Fragile Item Handling">Fragile Item Handling</option>
+                        </select>
+                        <span id="packingPrefError" class="error-msg"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Date and Time Selection</h3>
+                <div class="form-group">
+                    <label for="pickupTime">Preferred Pickup / Drop-off Time</label>
+                    <input type="datetime-local" id="pickupTime" style="max-width:300px;">
+                    <span id="pickupTimeError" class="error-msg"></span>
+                    <p style="font-size:0.8rem; color:#666; margin-top:5px;">Select when you'd like the parcel to be picked up from your location.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Service Cost</h3>
+                <p style="font-size:1.3rem; color:#111; font-weight:700;">
+                    Estimated Cost: ₹<span id="serviceCost">0</span>
+                </p>
+                <p style="font-size:0.82rem; color:#666; margin-top:5px;">Cost is calculated based on weight, delivery speed and packaging preference.</p>
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" class="btn btn-primary">Proceed to Payment</button>
+                <a href="customer-home.html" class="btn btn-secondary" style="text-decoration:none;">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/booking.js"></script>
+    <script>
+        var session = PMS.Auth.requireAuth('Customer');
+        if (session) {
+            document.getElementById('welcomeUser').textContent = 'Welcome, ' + session.FullName;
+
+            var user = PMS.Storage.findUserById(session.User_ID);
+            document.getElementById('senderName').textContent = user.FullName;
+            document.getElementById('senderContact').textContent = user.MobileNumber;
+            document.getElementById('senderAddress').textContent = user.Rec_Address;
+        }
+
+        function updateCost() {
+            var weight = document.getElementById('parWeight').value;
+            var delivery = document.getElementById('deliveryType').value;
+            var packing = document.getElementById('packingPref').value;
+            var cost = PMS.Booking.calculateCost(weight, delivery, packing);
+            document.getElementById('serviceCost').textContent = cost;
+        }
+
+        function clearErrors() {
+            var errors = document.querySelectorAll('.error-msg');
+            errors.forEach(function(el) { el.className = 'error-msg'; el.textContent = ''; });
+            document.getElementById('globalError').className = 'global-error';
+        }
+
+        function handleBookingSubmit(e) {
+            e.preventDefault();
+            clearErrors();
+
+            var formData = {
+                Rec_Name: document.getElementById('recName').value.trim(),
+                Rec_Address: document.getElementById('recAddress').value.trim(),
+                Rec_Pin: document.getElementById('recPin').value.trim(),
+                Rec_Mobile: document.getElementById('recMobile').value.trim(),
+                Par_Weight_Gram: document.getElementById('parWeight').value,
+                Par_Contents_Description: document.getElementById('parContents').value.trim(),
+                Par_Delivery_Type: document.getElementById('deliveryType').value,
+                Par_Packing_Preference: document.getElementById('packingPref').value,
+                Par_PickupTime: document.getElementById('pickupTime').value,
+                Par_DropoffTime: ''
+            };
+
+            var errors = PMS.Booking.validateBookingData(formData);
+            delete errors.Par_DropoffTime;
+
+            if (Object.keys(errors).length > 0) {
+                if (errors.Rec_Name) { document.getElementById('recNameError').textContent = errors.Rec_Name; document.getElementById('recNameError').className = 'error-msg show'; }
+                if (errors.Rec_Address) { document.getElementById('recAddressError').textContent = errors.Rec_Address; document.getElementById('recAddressError').className = 'error-msg show'; }
+                if (errors.Rec_Pin) { document.getElementById('recPinError').textContent = errors.Rec_Pin; document.getElementById('recPinError').className = 'error-msg show'; }
+                if (errors.Rec_Mobile) { document.getElementById('recMobileError').textContent = errors.Rec_Mobile; document.getElementById('recMobileError').className = 'error-msg show'; }
+                if (errors.Par_Weight_Gram) { document.getElementById('parWeightError').textContent = errors.Par_Weight_Gram; document.getElementById('parWeightError').className = 'error-msg show'; }
+                if (errors.Par_Contents_Description) { document.getElementById('parContentsError').textContent = errors.Par_Contents_Description; document.getElementById('parContentsError').className = 'error-msg show'; }
+                if (errors.Par_PickupTime) { document.getElementById('pickupTimeError').textContent = errors.Par_PickupTime; document.getElementById('pickupTimeError').className = 'error-msg show'; }
+                return false;
+            }
+
+            var bookingData = PMS.Booking.createBooking(formData, session.User_ID);
+            sessionStorage.setItem('pms_pending_booking', JSON.stringify(bookingData));
+            window.location.href = 'payment.html';
+            return false;
+        }
+    </script>
+</body>
+</html>

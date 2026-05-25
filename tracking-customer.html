@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickShip</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="topbar">
+        <span class="brand">QuickShip</span>
+        <nav>
+            <a href="customer-home.html">Home</a>
+            <a href="booking-customer.html">Booking Service</a>
+            <a href="tracking-customer.html" class="active">Tracking</a>
+            <a href="history-customer.html">Previous Booking</a>
+            <a href="customer-support.html">Contact Support</a>
+        </nav>
+        <div class="user-section">
+            <span id="welcomeUser">Welcome</span>
+            <button class="logout-btn" onclick="PMS.Auth.logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <h1 class="page-title">Track Your Parcel</h1>
+
+        <div class="card">
+            <h3>Enter Booking ID</h3>
+            <div class="search-box">
+                <div class="form-group" style="flex:1;">
+                    <input type="text" id="searchBookingId" placeholder="Enter 12-digit Booking ID" maxlength="12">
+                </div>
+                <button class="btn btn-primary" onclick="searchBooking()">Search</button>
+            </div>
+        </div>
+
+        <div id="resultSection" style="display:none;">
+            <div class="card">
+                <h3>Tracking Result</h3>
+                <div id="trackingResult"></div>
+            </div>
+        </div>
+
+        <div id="errorSection" style="display:none;">
+            <div class="card">
+                <p id="errorMsg" style="color:#c62828; text-align:center; padding:15px;"></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        var session = PMS.Auth.requireAuth('Customer');
+        if (session) {
+            document.getElementById('welcomeUser').textContent = 'Welcome, ' + session.FullName;
+        }
+
+        function searchBooking() {
+            var bookingId = document.getElementById('searchBookingId').value.trim();
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('errorSection').style.display = 'none';
+
+            if (!bookingId) {
+                showError('Please enter a Booking ID.');
+                return;
+            }
+
+            var booking = PMS.Storage.getBookingById(bookingId);
+
+            if (!booking) {
+                showError('Booking not found. Please check the Booking ID and try again.');
+                return;
+            }
+
+            if (booking.User_ID !== session.User_ID) {
+                showError('This booking does not belong to your account.');
+                return;
+            }
+
+            var user = PMS.Storage.findUserById(booking.User_ID);
+            var userName = user ? user.FullName : booking.User_ID;
+            var userAddress = user ? user.Rec_Address : '-';
+
+            var statusClass = 'badge-booked';
+            if (booking.Par_Status === 'In Transit') statusClass = 'badge-transit';
+            else if (booking.Par_Status === 'Delivered') statusClass = 'badge-delivered';
+            else if (booking.Par_Status === 'Returned') statusClass = 'badge-returned';
+
+            var html = '<div class="table-wrap"><table>' +
+                '<thead><tr><th>Booking ID</th><th>Sender</th><th>Sender Address</th><th>Receiver</th><th>Receiver Address</th><th>Date of Booking</th><th>Status</th></tr></thead>' +
+                '<tbody><tr>' +
+                '<td>' + booking.Booking_ID + '</td>' +
+                '<td>' + userName + '</td>' +
+                '<td>' + userAddress + '</td>' +
+                '<td>' + booking.Rec_Name + '</td>' +
+                '<td>' + booking.Rec_Address + '</td>' +
+                '<td>' + new Date(booking.Booking_Date).toLocaleDateString() + '</td>' +
+                '<td><span class="badge ' + statusClass + '">' + booking.Par_Status + '</span></td>' +
+                '</tr></tbody></table></div>';
+
+            document.getElementById('trackingResult').innerHTML = html;
+            document.getElementById('resultSection').style.display = 'block';
+        }
+
+        function showError(msg) {
+            document.getElementById('errorMsg').textContent = msg;
+            document.getElementById('errorSection').style.display = 'block';
+        }
+
+        document.getElementById('searchBookingId').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchBooking();
+        });
+    </script>
+</body>
+</html>

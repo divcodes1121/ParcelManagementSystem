@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickShip</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="topbar">
+        <span class="brand">QuickShip</span>
+        <nav>
+            <a href="officer-home.html">Home</a>
+            <a href="booking-officer.html">Booking Service</a>
+            <a href="tracking-officer.html">Tracking</a>
+            <a href="delivery-update.html">Delivery Status</a>
+            <a href="pickup-scheduling.html" class="active">Pickup Scheduling</a>
+            <a href="history-officer.html">Previous Booking</a>
+        </nav>
+        <div class="user-section">
+            <span id="welcomeUser">Welcome</span>
+            <button class="logout-btn" onclick="PMS.Auth.logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <h1 class="page-title">Pickup Scheduling</h1>
+
+        <div class="card">
+            <h3>Search Booking</h3>
+            <div class="search-box">
+                <div class="form-group" style="flex:1;">
+                    <input type="text" id="searchBookingId" placeholder="Enter Booking ID" maxlength="12">
+                </div>
+                <button class="btn btn-primary" onclick="searchBooking()">Search</button>
+            </div>
+        </div>
+
+        <div id="errorSection" style="display:none;">
+            <div class="card">
+                <p id="errorMsg" style="color:#c62828; padding:10px;"></p>
+            </div>
+        </div>
+
+        <div id="successSection" style="display:none;">
+            <div class="card">
+                <p id="successMsg" style="color:#2e7d32; padding:10px; font-weight:600;"></p>
+            </div>
+        </div>
+
+        <div id="detailsSection" style="display:none;">
+            <div class="card">
+                <h3>Booking Details</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Customer</th>
+                                <th>Address</th>
+                                <th>Receiver</th>
+                                <th>Receiver Address</th>
+                                <th>Booking Date</th>
+                                <th>Status</th>
+                                <th>Pickup Time</th>
+                                <th>Drop-off Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detailsBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Update Pickup & Drop-off Schedule</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="newPickupTime">New Pickup Date & Time</label>
+                        <input type="datetime-local" id="newPickupTime">
+                        <span id="pickupError" class="error-msg"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="newDropoffTime">New Drop-off Date & Time</label>
+                        <input type="datetime-local" id="newDropoffTime">
+                        <span id="dropoffError" class="error-msg"></span>
+                    </div>
+                </div>
+                <button class="btn btn-success" onclick="saveSchedule()">Save Schedule</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        var session = PMS.Auth.requireAuth('Officer');
+        var currentBooking = null;
+
+        if (session) {
+            document.getElementById('welcomeUser').textContent = 'Welcome, ' + session.FullName;
+        }
+
+        function searchBooking() {
+            var bookingId = document.getElementById('searchBookingId').value.trim();
+            hideAll();
+
+            if (!bookingId) {
+                showError('Please enter a Booking ID.');
+                return;
+            }
+
+            var booking = PMS.Storage.getBookingById(bookingId);
+            if (!booking) {
+                showError('Booking not found with ID: ' + bookingId);
+                return;
+            }
+
+            currentBooking = booking;
+            renderDetails(booking);
+            document.getElementById('detailsSection').style.display = 'block';
+
+            if (booking.Par_PickupTime) {
+                document.getElementById('newPickupTime').value = booking.Par_PickupTime;
+            }
+            if (booking.Par_DropoffTime) {
+                document.getElementById('newDropoffTime').value = booking.Par_DropoffTime;
+            }
+        }
+
+        function renderDetails(b) {
+            var user = PMS.Storage.findUserById(b.User_ID);
+            var userName = user ? user.FullName : b.User_ID;
+            var userAddress = user ? user.Rec_Address : '-';
+
+            var statusClass = 'badge-booked';
+            if (b.Par_Status === 'In Transit') statusClass = 'badge-transit';
+            else if (b.Par_Status === 'Delivered') statusClass = 'badge-delivered';
+            else if (b.Par_Status === 'Returned') statusClass = 'badge-returned';
+
+            var tbody = document.getElementById('detailsBody');
+            tbody.innerHTML = '<tr>' +
+                '<td>' + b.Booking_ID + '</td>' +
+                '<td>' + userName + '</td>' +
+                '<td>' + userAddress + '</td>' +
+                '<td>' + b.Rec_Name + '</td>' +
+                '<td>' + b.Rec_Address + '</td>' +
+                '<td>' + new Date(b.Booking_Date).toLocaleDateString() + '</td>' +
+                '<td><span class="badge ' + statusClass + '">' + b.Par_Status + '</span></td>' +
+                '<td>' + (b.Par_PickupTime ? new Date(b.Par_PickupTime).toLocaleString() : 'Not set') + '</td>' +
+                '<td>' + (b.Par_DropoffTime ? new Date(b.Par_DropoffTime).toLocaleString() : 'Not set') + '</td>' +
+                '</tr>';
+        }
+
+        function saveSchedule() {
+            document.getElementById('pickupError').className = 'error-msg';
+            document.getElementById('dropoffError').className = 'error-msg';
+            document.getElementById('successSection').style.display = 'none';
+
+            var newPickup = document.getElementById('newPickupTime').value;
+            var newDropoff = document.getElementById('newDropoffTime').value;
+            var hasError = false;
+
+            if (!newPickup) {
+                document.getElementById('pickupError').textContent = 'Please select a pickup date and time.';
+                document.getElementById('pickupError').className = 'error-msg show';
+                hasError = true;
+            } else if (new Date(newPickup) < new Date()) {
+                document.getElementById('pickupError').textContent = 'Pickup time cannot be in the past.';
+                document.getElementById('pickupError').className = 'error-msg show';
+                hasError = true;
+            }
+
+            if (!newDropoff) {
+                document.getElementById('dropoffError').textContent = 'Please select a drop-off date and time.';
+                document.getElementById('dropoffError').className = 'error-msg show';
+                hasError = true;
+            } else if (new Date(newDropoff) < new Date()) {
+                document.getElementById('dropoffError').textContent = 'Drop-off time cannot be in the past.';
+                document.getElementById('dropoffError').className = 'error-msg show';
+                hasError = true;
+            }
+
+            if (!hasError && new Date(newDropoff) <= new Date(newPickup)) {
+                document.getElementById('dropoffError').textContent = 'Drop-off time must be after pickup time.';
+                document.getElementById('dropoffError').className = 'error-msg show';
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            PMS.Storage.updateBooking(currentBooking.Booking_ID, {
+                Par_PickupTime: newPickup,
+                Par_DropoffTime: newDropoff
+            });
+
+            showSuccess('Pickup and Drop-off schedule updated successfully for Booking ID: ' + currentBooking.Booking_ID);
+
+            currentBooking = PMS.Storage.getBookingById(currentBooking.Booking_ID);
+            renderDetails(currentBooking);
+        }
+
+        function hideAll() {
+            document.getElementById('errorSection').style.display = 'none';
+            document.getElementById('successSection').style.display = 'none';
+            document.getElementById('detailsSection').style.display = 'none';
+        }
+
+        function showError(msg) {
+            document.getElementById('errorMsg').textContent = msg;
+            document.getElementById('errorSection').style.display = 'block';
+        }
+
+        function showSuccess(msg) {
+            document.getElementById('successMsg').textContent = msg;
+            document.getElementById('successSection').style.display = 'block';
+        }
+
+        document.getElementById('searchBookingId').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchBooking();
+        });
+    </script>
+</body>
+</html>
